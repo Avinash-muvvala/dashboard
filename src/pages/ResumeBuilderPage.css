@@ -1,8 +1,13 @@
 .resume-print-preview {
   color: #1e293b;
   background: #fff;
+  font-family: var(--resume-font-family, Arial, Helvetica, sans-serif);
   font-size: 0.94rem;
   line-height: 1.55;
+}
+
+.resume-print-preview .MuiTypography-root {
+  font-family: var(--resume-font-family, Arial, Helvetica, sans-serif) !important;
 }
 
 .resume-preview-header {
@@ -68,7 +73,6 @@
 
 .resume-template-classic {
   border-top: 2px solid var(--resume-accent) !important;
-  font-family: Georgia, "Times New Roman", serif;
 }
 
 .resume-template-classic .resume-preview-header {
@@ -135,6 +139,104 @@
 
 .resume-template-compact .resume-entry {
   margin-bottom: 0.45rem;
+}
+
+.resume-template-executive {
+  border-top: 5px solid var(--resume-accent) !important;
+}
+
+.resume-template-executive .resume-preview-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.resume-template-executive .resume-preview-contact {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.resume-template-executive .resume-preview-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+}
+
+.resume-template-executive .resume-preview-main > .resume-section:first-child {
+  grid-column: 1 / -1;
+}
+
+.resume-template-timeline {
+  border-top: 4px solid var(--resume-accent) !important;
+}
+
+.resume-template-timeline .resume-preview-main {
+  margin-left: 0.25rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--resume-accent);
+}
+
+.resume-template-timeline .resume-section {
+  position: relative;
+}
+
+.resume-template-timeline .resume-section::before {
+  position: absolute;
+  top: 0.4rem;
+  left: -1.9rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--resume-accent);
+  box-shadow: 0 0 0 1px var(--resume-accent);
+  content: "";
+}
+
+.resume-template-editorial {
+  border-top: 1px solid #cbd5e1 !important;
+}
+
+.resume-template-editorial .resume-preview-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 3px solid var(--resume-accent);
+}
+
+.resume-template-editorial .resume-preview-name {
+  font-weight: 500 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+.resume-template-editorial .resume-section-title {
+  border-bottom: 2px solid var(--resume-accent);
+  letter-spacing: 0.12em;
+}
+
+.resume-template-bold {
+  border-top: 6px solid var(--resume-accent) !important;
+}
+
+.resume-template-bold .resume-preview-header {
+  padding: 1.5rem;
+  border-radius: 6px;
+  border-bottom: 0;
+  background: #172033;
+}
+
+.resume-template-bold .resume-preview-name {
+  color: #fff;
+}
+
+.resume-template-bold .resume-preview-contact {
+  color: #dbe4f0;
+}
+
+.resume-template-bold .resume-section-title {
+  padding-left: 0.65rem;
+  border-bottom: 0;
+  border-left: 3px solid var(--resume-accent);
 }
 
 .resume-template-thumb {
@@ -254,6 +356,45 @@
   gap: 5px;
 }
 
+.resume-template-thumb.resume-template-executive .resume-template-thumb-body {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.resume-template-thumb.resume-template-executive
+  .resume-template-thumb-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: #f1f5f9;
+}
+
+.resume-template-thumb.resume-template-timeline .resume-template-thumb-main {
+  padding-left: 5px;
+  border-left: 2px solid var(--resume-accent);
+}
+
+.resume-template-thumb.resume-template-editorial
+  .resume-template-thumb-header {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--resume-accent);
+}
+
+.resume-template-thumb.resume-template-bold .resume-template-thumb-header {
+  padding: 5px;
+  border: 0;
+  border-radius: 2px;
+  background: #172033;
+}
+
+.resume-template-thumb.resume-template-bold .resume-template-thumb-name {
+  background: #fff;
+}
+
+.resume-template-thumb.resume-template-bold .resume-template-thumb-contact {
+  background: #94a3b8;
+}
+
 @page {
   size: A4;
   margin: 14mm;
@@ -261,6 +402,20 @@
 
 @media (max-width: 640px) {
   .resume-preview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-template-executive .resume-preview-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .resume-template-executive .resume-preview-contact {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .resume-template-executive .resume-preview-main {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -254,14 +254,10 @@ export const generateSimpleInterviewAnswer = async (
 
   //   return draft;
   // };
-  console.log("Starting Gemini request", {
-    model: MODEL_NAME,
-    question,
-  });
+
   const stream = await buildModel("draft").generateContentStream(
     `${context}\n${level}\n\nInterview question: ${question}`,
   );
-  console.log("Gemini stream opened");
 
   let accumulated = "";
 

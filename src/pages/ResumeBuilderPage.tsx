@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -37,7 +37,11 @@ type TemplateLayout =
   | "minimal"
   | "creative"
   | "sidebar"
-  | "compact";
+  | "compact"
+  | "executive"
+  | "timeline"
+  | "editorial"
+  | "bold";
 
 type ResumeTemplate = {
   id: string;
@@ -96,6 +100,34 @@ const templateLayouts: { id: TemplateLayout; name: string }[] = [
   { id: "creative", name: "Creative" },
   { id: "sidebar", name: "Sidebar" },
   { id: "compact", name: "Compact" },
+  { id: "executive", name: "Executive" },
+  { id: "timeline", name: "Timeline" },
+  { id: "editorial", name: "Editorial" },
+  { id: "bold", name: "Bold" },
+];
+
+const resumeFontFamilies = [
+  { id: "arial", name: "Arial", stack: "Arial, Helvetica, sans-serif" },
+  {
+    id: "georgia",
+    name: "Georgia",
+    stack: 'Georgia, "Times New Roman", serif',
+  },
+  {
+    id: "trebuchet",
+    name: "Trebuchet MS",
+    stack: '"Trebuchet MS", Arial, sans-serif',
+  },
+  {
+    id: "verdana",
+    name: "Verdana",
+    stack: "Verdana, Geneva, sans-serif",
+  },
+  {
+    id: "courier",
+    name: "Courier New",
+    stack: '"Courier New", Courier, monospace',
+  },
 ];
 
 const templatePalettes = [
@@ -141,6 +173,7 @@ const ResumeBuilderPage = () => {
   const navigate = useNavigate();
   const [resume, setResume] = useState<ResumeData>(initialResume);
   const [template, setTemplate] = useState<ResumeTemplate>(resumeTemplates[0]);
+  const [fontFamily, setFontFamily] = useState(resumeFontFamilies[0]);
   const [showPreview, setShowPreview] = useState(false);
 
   const scoreChecks = useMemo<ScoreCheck[]>(() => {
@@ -254,9 +287,7 @@ const ResumeBuilderPage = () => {
     resume.technologies.trim() ||
     resume.education.some(
       (entry) =>
-        entry.school.trim() ||
-        entry.qualification.trim() ||
-        entry.year.trim(),
+        entry.school.trim() || entry.qualification.trim() || entry.year.trim(),
     ) ||
     resume.projects.some(
       (project) =>
@@ -356,27 +387,36 @@ const ResumeBuilderPage = () => {
     (project) => project.name || project.description || project.technologies,
   );
   const achievements = resume.achievements.filter((item) => item.trim());
+  const selectedPalette =
+    templatePalettes.find((palette) => palette.accent === template.accent) ??
+    templatePalettes[0];
+  const selectedLayout =
+    templateLayouts.find((layout) => layout.id === template.layout) ??
+    templateLayouts[0];
   const objectiveSection = resume.objective ? (
     <ResumeSection title="Professional summary">
-      <Typography>{resume.objective}</Typography>
+      <Typography sx={{ whiteSpace: "pre-line" }}>
+        {resume.objective}
+      </Typography>
     </ResumeSection>
   ) : null;
-  const educationSection = educationEntries.length > 0 ? (
-    <ResumeSection title="Education">
-      {educationEntries.map((entry) => (
-        <Box key={entry.id} className="resume-entry">
-          <Typography sx={{ fontWeight: 700 }}>
-            {entry.qualification || entry.level}
-          </Typography>
-          <Typography color="text.secondary">
-            {[entry.level, entry.school, entry.year]
-              .filter(Boolean)
-              .join(" · ")}
-          </Typography>
-        </Box>
-      ))}
-    </ResumeSection>
-  ) : null;
+  const educationSection =
+    educationEntries.length > 0 ? (
+      <ResumeSection title="Education">
+        {educationEntries.map((entry) => (
+          <Box key={entry.id} className="resume-entry">
+            <Typography sx={{ fontWeight: 700 }}>
+              {entry.qualification || entry.level}
+            </Typography>
+            <Typography color="text.secondary">
+              {[entry.level, entry.school, entry.year]
+                .filter(Boolean)
+                .join(" · ")}
+            </Typography>
+          </Box>
+        ))}
+      </ResumeSection>
+    ) : null;
   const experienceSection =
     Number(resume.experienceYears) > 0 && resume.workExperience ? (
       <ResumeSection title="Experience">
@@ -407,16 +447,18 @@ const ResumeBuilderPage = () => {
         ))}
       </ResumeSection>
     ) : null;
-  const skillsSection = splitList(resume.skills).length > 0 ? (
-    <ResumeSection title="Skills">
-      <Typography>{splitList(resume.skills).join(" · ")}</Typography>
-    </ResumeSection>
-  ) : null;
-  const technologiesSection = splitList(resume.technologies).length > 0 ? (
-    <ResumeSection title="Technologies">
-      <Typography>{splitList(resume.technologies).join(" · ")}</Typography>
-    </ResumeSection>
-  ) : null;
+  const skillsSection =
+    splitList(resume.skills).length > 0 ? (
+      <ResumeSection title="Skills">
+        <Typography>{splitList(resume.skills).join(" · ")}</Typography>
+      </ResumeSection>
+    ) : null;
+  const technologiesSection =
+    splitList(resume.technologies).length > 0 ? (
+      <ResumeSection title="Technologies">
+        <Typography>{splitList(resume.technologies).join(" · ")}</Typography>
+      </ResumeSection>
+    ) : null;
   const achievementsSection =
     achievements.length > 0 ? (
       <ResumeSection title="Achievements & Awards">
@@ -514,6 +556,7 @@ const ResumeBuilderPage = () => {
                 elevation={2}
                 sx={{
                   "--resume-accent": template.accent,
+                  "--resume-font-family": fontFamily.stack,
                   minHeight: 700,
                   p: { xs: 3, sm: 5 },
                 }}
@@ -594,6 +637,77 @@ const ResumeBuilderPage = () => {
                     Selected: {template.name}. Choose a thumbnail to update the
                     preview.
                   </Typography>
+                  <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+                    <InputLabel id="resume-font-family-label">
+                      Font family
+                    </InputLabel>
+                    <Select
+                      labelId="resume-font-family-label"
+                      label="Font family"
+                      value={fontFamily.id}
+                      onChange={(event) => {
+                        const selectedFont = resumeFontFamilies.find(
+                          (option) => option.id === event.target.value,
+                        );
+                        if (selectedFont) setFontFamily(selectedFont);
+                      }}
+                    >
+                      {resumeFontFamilies.map((option) => (
+                        <MenuItem
+                          key={option.id}
+                          value={option.id}
+                          sx={{ fontFamily: option.stack }}
+                        >
+                          {option.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ display: "block", mb: 0.75 }}
+                  >
+                    Accent color
+                  </Typography>
+                  <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                    {templatePalettes.map((palette) => {
+                      const selected = palette.id === selectedPalette.id;
+                      return (
+                        <ButtonBase
+                          key={palette.id}
+                          aria-label={`Use ${palette.name} accent`}
+                          aria-pressed={selected}
+                          title={palette.name}
+                          onClick={() =>
+                            setTemplate({
+                              id: `${template.layout}-${palette.id}`,
+                              name: `${palette.name} ${selectedLayout.name}`,
+                              layout: template.layout,
+                              accent: palette.accent,
+                            })
+                          }
+                          sx={{
+                            width: 34,
+                            height: 34,
+                            border: "2px solid",
+                            borderColor: selected ? palette.accent : "divider",
+                            borderRadius: "50%",
+                          }}
+                        >
+                          <Box
+                            component="span"
+                            sx={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: "50%",
+                              bgcolor: palette.accent,
+                            }}
+                          />
+                        </ButtonBase>
+                      );
+                    })}
+                  </Stack>
                   <Box
                     sx={{
                       display: "grid",
@@ -604,31 +718,40 @@ const ResumeBuilderPage = () => {
                       pr: 0.5,
                     }}
                   >
-                    {resumeTemplates.map((option) => {
-                      const selected = template.id === option.id;
+                    {templateLayouts.map((option) => {
+                      const selected = template.layout === option.id;
                       return (
                         <ButtonBase
                           key={option.id}
-                          aria-label={`Select ${option.name} resume template`}
+                          aria-label={`Select ${option.name} resume layout`}
                           aria-pressed={selected}
-                          onClick={() => setTemplate(option)}
+                          onClick={() =>
+                            setTemplate({
+                              id: `${option.id}-${selectedPalette.id}`,
+                              name: `${selectedPalette.name} ${option.name}`,
+                              layout: option.id,
+                              accent: selectedPalette.accent,
+                            })
+                          }
                           sx={{
                             display: "block",
                             width: "100%",
                             p: 1,
                             border: "1px solid",
-                            borderColor: selected ? option.accent : "divider",
+                            borderColor: selected
+                              ? selectedPalette.accent
+                              : "divider",
                             borderRadius: 2,
                             textAlign: "left",
                             "&:hover": {
-                              borderColor: option.accent,
+                              borderColor: selectedPalette.accent,
                               bgcolor: "action.hover",
                             },
                           }}
                         >
                           <Box
-                            className={`resume-template-thumb resume-template-${option.layout}`}
-                            sx={{ "--resume-accent": option.accent }}
+                            className={`resume-template-thumb resume-template-${option.id}`}
+                            sx={{ "--resume-accent": selectedPalette.accent }}
                           >
                             <Box className="resume-template-thumb-header">
                               <Box className="resume-template-thumb-name" />
@@ -813,16 +936,12 @@ const ResumeBuilderPage = () => {
                   />
                 </Grid>
                 <Grid size={{ xs: 12 }}>
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={3}
+                  <ResumeMultilineField
                     label="Career objective"
                     placeholder="Summarize your strengths and the role you are targeting."
                     value={resume.objective}
-                    onChange={(event) =>
-                      updateResume("objective", event.target.value)
-                    }
+                    minRows={3}
+                    onChange={(value) => updateResume("objective", value)}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -989,16 +1108,12 @@ const ResumeBuilderPage = () => {
 
             {Number(resume.experienceYears) > 0 && (
               <ResumeFormSection title="Work experience">
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={4}
+                <ResumeMultilineField
                   label="Roles, responsibilities, and outcomes"
                   placeholder="Company, role, dates, responsibilities, and results"
                   value={resume.workExperience}
-                  onChange={(event) =>
-                    updateResume("workExperience", event.target.value)
-                  }
+                  minRows={4}
+                  onChange={(value) => updateResume("workExperience", value)}
                 />
               </ResumeFormSection>
             )}
@@ -1020,18 +1135,12 @@ const ResumeBuilderPage = () => {
                           updateProject(index, "name", event.target.value)
                         }
                       />
-                      <TextField
-                        fullWidth
-                        multiline
-                        minRows={3}
+                      <ResumeMultilineField
                         label="Project description"
                         value={project.description}
-                        onChange={(event) =>
-                          updateProject(
-                            index,
-                            "description",
-                            event.target.value,
-                          )
+                        minRows={3}
+                        onChange={(value) =>
+                          updateProject(index, "description", value)
                         }
                       />
                       <TextField
@@ -1190,5 +1299,74 @@ const ResumeSection = ({
     {children}
   </Box>
 );
+
+const ResumeMultilineField = ({
+  label,
+  value,
+  onChange,
+  placeholder,
+  minRows,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  minRows: number;
+}) => {
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const insertMarker = (marker: "•" | "→") => {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? value.length;
+    const end = input?.selectionEnd ?? value.length;
+    const lineBreak = start > 0 && value[start - 1] !== "\n" ? "\n" : "";
+    const insertion = `${lineBreak}${marker} `;
+
+    onChange(`${value.slice(0, start)}${insertion}${value.slice(end)}`);
+    if (input) {
+      requestAnimationFrame(() => {
+        input.focus();
+        const cursor = start + insertion.length;
+        input.setSelectionRange(cursor, cursor);
+      });
+    }
+  };
+
+  return (
+    <Stack spacing={0.75}>
+      <TextField
+        fullWidth
+        multiline
+        minRows={minRows}
+        label={label}
+        placeholder={placeholder}
+        value={value}
+        inputRef={inputRef}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <Stack sx={{ flexWrap: "wrap" }}>
+        <Button
+          size="small"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => insertMarker("•")}
+          aria-label={`Insert bullet in ${label}`}
+        >
+          • Bullet
+        </Button>
+        <Button
+          size="small"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => insertMarker("→")}
+          aria-label={`Insert arrow in ${label}`}
+        >
+          → Arrow
+        </Button>
+        <Typography variant="caption" color="text.secondary">
+          Insert at the cursor
+        </Typography>
+      </Stack>
+    </Stack>
+  );
+};
 
 export default ResumeBuilderPage;

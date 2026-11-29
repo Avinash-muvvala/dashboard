@@ -469,6 +469,55 @@ const WelcomePage = () => {
               </Typography>
             </CardContent>
           </Card>
+
+          <Card
+            sx={{
+              height: "100%",
+              transition: "transform 180ms ease, box-shadow 180ms ease",
+              "&:hover": {
+                transform: "translateY(-4px)",
+                boxShadow: "0 18px 38px rgba(31, 62, 45, 0.13)",
+              },
+            }}
+          >
+            <CardActionArea
+              onClick={() => navigate("/resume-editor")}
+              sx={{ height: "100%", p: { xs: 2.5, sm: 3.5 } }}
+            >
+              <CardContent sx={{ p: "0 !important" }}>
+                <Box
+                  sx={{
+                    display: "grid",
+                    placeItems: "center",
+                    width: 54,
+                    height: 54,
+                    mb: 2.5,
+                    borderRadius: 2,
+                    color: "primary.dark",
+                    bgcolor: "rgba(38, 116, 90, 0.1)",
+                  }}
+                >
+                  <DescriptionIcon />
+                </Box>
+                <Typography variant="h5" sx={{ mb: 1 }}>
+                  Edit your resume
+                </Typography>
+                <Typography color="text.secondary">
+                  Edit your resume, and download
+                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  sx={{ mt: 2.5, alignItems: "center" }}
+                >
+                  <Typography color="primary.main" sx={{ fontWeight: 700 }}>
+                    Edit your resume
+                  </Typography>
+                  <ArrowForwardIcon color="primary" fontSize="small" />
+                </Stack>
+              </CardContent>
+            </CardActionArea>
+          </Card>
         </Box>
       </Container>
     </Box>

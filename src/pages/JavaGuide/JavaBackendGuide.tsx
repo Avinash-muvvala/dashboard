@@ -4,6 +4,7 @@ import {
   Typography,
   Card,
   CardContent,
+  ButtonBase,
   Grid,
   List,
   ListItem,
@@ -13,7 +14,6 @@ import {
   Chip,
   LinearProgress,
   Collapse,
-  IconButton,
   Tooltip,
   MenuItem,
   Select,
@@ -915,14 +915,24 @@ const JavaBackendGuide = () => {
                 >
                   <CardContent sx={{ pb: "12px !important" }}>
                     {/* Phase Header */}
-                    <Box
+                    <ButtonBase
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={`java-phase-${r.phase}-topics`}
+                      onClick={() => toggleExpand(r.phase)}
                       sx={{
+                        width: "100%",
                         display: "flex",
                         alignItems: "center",
                         gap: 1.5,
-                        cursor: "pointer",
+                        p: 0.25,
+                        borderRadius: 2,
+                        textAlign: "left",
+                        "&:focus-visible": {
+                          outline: `2px solid ${r.color}`,
+                          outlineOffset: 3,
+                        },
                       }}
-                      onClick={() => toggleExpand(r.phase)}
                     >
                       <Box
                         sx={{
@@ -959,17 +969,29 @@ const JavaBackendGuide = () => {
                         </Typography>
                       </Box>
 
-                      <IconButton size="small" sx={{ color: "text.secondary" }}>
+                      <Box
+                        sx={{
+                          display: "grid",
+                          placeItems: "center",
+                          color: "text.secondary",
+                          flexShrink: 0,
+                        }}
+                      >
                         {isExpanded ? (
                           <ExpandLessIcon fontSize="small" />
                         ) : (
                           <ExpandMoreIcon fontSize="small" />
                         )}
-                      </IconButton>
-                    </Box>
+                      </Box>
+                    </ButtonBase>
 
                     {/* Expandable Topics */}
-                    <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                    <Collapse
+                      id={`java-phase-${r.phase}-topics`}
+                      in={isExpanded}
+                      timeout="auto"
+                      unmountOnExit
+                    >
                       <Box
                         sx={{
                           mt: 1.5,

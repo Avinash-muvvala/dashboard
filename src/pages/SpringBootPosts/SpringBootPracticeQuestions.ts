@@ -882,4 +882,211 @@ export const SpringBootPracticeQuestions: Record<
         "JWT enables stateless authentication by issuing signed tokens for protected API requests, while BCrypt securely hashes passwords before storing them so passwords are not exposed if the database is compromised.",
     },
   ],
+  169: [
+    {
+      question: "What should Spring Security tests verify for a protected endpoint?",
+      answer:
+        "Verify that unauthenticated requests are rejected, authenticated users with the required authority can access it, and users without that authority are forbidden.",
+    },
+    {
+      question: "How can MockMvc test authorization rules?",
+      answer:
+        "Use Spring Security Test request post-processors such as `user()` or `jwt()` to simulate authenticated requests, then assert the expected HTTP status and response.",
+    },
+    {
+      question: "Why should security tests check API responses for passwords?",
+      answer:
+        "They help ensure credentials and password hashes are never serialized or returned to clients, even when registration or user-detail endpoints succeed.",
+    },
+  ],
+  170: [
+    {
+      question: "Which endpoints are commonly public in a JWT-secured API?",
+      answer:
+        "Registration and login endpoints are commonly public; profile and administrative endpoints should require authentication and the appropriate authorization.",
+    },
+    {
+      question: "How should a Spring Boot application store a user's password?",
+      answer:
+        "Store a one-way password hash produced by a password encoder such as BCrypt, never the plaintext password.",
+    },
+    {
+      question: "What is the difference between a 401 and a 403 response?",
+      answer:
+        "401 indicates the request is unauthenticated or has invalid credentials; 403 indicates the user is authenticated but lacks permission.",
+    },
+  ],
+  171: [
+    {
+      question: "What is a microservice?",
+      answer:
+        "A microservice is an independently deployable service focused on a specific business capability that communicates with other services through APIs or messaging.",
+    },
+    {
+      question: "What is one trade-off of adopting microservices?",
+      answer:
+        "They can support independent deployment and scaling, but introduce distributed-system complexity such as network failures, monitoring, data consistency, and more involved deployments.",
+    },
+    {
+      question: "What role does service discovery play in a microservices system?",
+      answer:
+        "It lets services find registered service instances dynamically rather than depending on hardcoded network addresses.",
+    },
+  ],
+  172: [
+    {
+      question: "What is the main difference between monolithic and microservices architecture?",
+      answer:
+        "A monolith is built and deployed as one application, while microservices split business capabilities into services that can be deployed independently.",
+    },
+    {
+      question: "Can Spring Boot be used to build microservices?",
+      answer:
+        "Yes. Spring Boot can build independently deployable services, often alongside Spring Cloud components for concerns such as routing, discovery, and configuration.",
+    },
+    {
+      question: "What is an API Gateway?",
+      answer:
+        "It is a client-facing entry point that routes requests to backend services and can centralize cross-cutting concerns such as authentication and traffic policies.",
+    },
+    {
+      question: "What is service discovery?",
+      answer:
+        "It is a mechanism for registering and locating service instances dynamically, avoiding fixed service addresses in clients.",
+    },
+    {
+      question: "Should microservices share one database?",
+      answer:
+        "Services should generally own their data and expose it through APIs or events rather than sharing tables directly, which reduces coupling between services.",
+    },
+    {
+      question: "What is a major challenge when using microservices?",
+      answer:
+        "Distributed communication introduces network failures, latency, observability needs, data consistency challenges, and more complex testing and deployment.",
+    },
+    {
+      question: "Can a monolithic application be converted into microservices?",
+      answer:
+        "Yes. It can be decomposed incrementally around clear business capabilities, with careful management of data ownership and communication boundaries.",
+    },
+  ],
+  173: [
+    {
+      question: "How does synchronous service communication differ from asynchronous communication?",
+      answer:
+        "With synchronous communication, the caller waits for a response, commonly over HTTP. With asynchronous messaging, the sender publishes a message and does not wait for the consumer to finish processing it.",
+    },
+    {
+      question: "When might OpenFeign be useful?",
+      answer:
+        "OpenFeign provides a declarative client for calling HTTP APIs, reducing boilerplate when one Spring service needs to invoke another synchronously.",
+    },
+    {
+      question: "Why should service-to-service HTTP calls use timeouts?",
+      answer:
+        "Timeouts prevent a slow or unavailable downstream service from holding resources indefinitely and allow the caller to handle failure within a bounded time.",
+    },
+  ],
+  174: [
+    {
+      question: "When is REST a suitable microservice communication pattern?",
+      answer:
+        "REST is suitable when the caller needs an immediate request-response result, such as retrieving product details.",
+    },
+    {
+      question: "When is messaging useful between microservices?",
+      answer:
+        "Messaging is useful for asynchronous, event-driven work such as processing an order or sending notifications without requiring the sender to wait for each consumer.",
+    },
+    {
+      question: "Can a system use both REST and messaging?",
+      answer:
+        "Yes. Applications often use REST when an immediate response is needed and messaging for decoupled background processing or event distribution.",
+    },
+  ],
+  175: [
+    {
+      question: "How does an API Gateway route requests in a microservices application?",
+      answer:
+        "It matches an incoming request against configured routes and forwards it to the corresponding service, optionally applying filters or policies along the way.",
+    },
+    {
+      question: "What concerns can an API Gateway centralize?",
+      answer:
+        "Depending on the design, it can centralize routing, authentication checks, rate limiting, request filtering, and traffic logging.",
+    },
+    {
+      question: "Should an API Gateway replace authorization checks in each service?",
+      answer:
+        "No. A gateway can enforce edge policies, but services should still enforce authorization for the resources and actions they own.",
+    },
+  ],
+  176: [
+    {
+      question: "What problem does service discovery solve?",
+      answer:
+        "It lets services locate available instances by service identity instead of relying on hardcoded hostnames or addresses that may change.",
+    },
+    {
+      question: "What is the role of a service registry such as Eureka?",
+      answer:
+        "It tracks service instances that register with it and allows clients or discovery-aware components to look them up.",
+    },
+    {
+      question: "How can service discovery support scaling and availability?",
+      answer:
+        "It tracks multiple service instances and their changing availability, allowing clients or load balancers to use available instances as services scale or fail.",
+    },
+  ],
+  177: [
+    {
+      question: "What information does Eureka keep about registered services?",
+      answer:
+        "It maintains registry information about service names and their available instances so other services can discover them.",
+    },
+    {
+      question: "How does Eureka detect whether a client instance is still available?",
+      answer:
+        "Clients periodically send heartbeats. If an instance stops renewing its registration, the registry can treat it as unavailable according to its configured behavior.",
+    },
+    {
+      question: "What does Spring Cloud LoadBalancer do with discovered instances?",
+      answer:
+        "It can choose among available instances of a discovered service when distributing client requests.",
+    },
+  ],
+  178: [
+    {
+      question: "What problem does Spring Cloud Config Server address?",
+      answer:
+        "It centralizes external configuration so multiple applications and environments can obtain settings without duplicating them in each service's code.",
+    },
+    {
+      question: "How does a Spring Boot service import configuration from Config Server?",
+      answer:
+        "Add the Config Client dependency and configure a `spring.config.import` value such as `configserver:http://localhost:8888`, with settings appropriate to the deployment.",
+    },
+    {
+      question: "Where should sensitive configuration values be kept?",
+      answer:
+        "Protect secrets with an appropriate secret-management mechanism and access controls; do not commit plaintext credentials to a configuration repository.",
+    },
+  ],
+  179: [
+    {
+      question: "What is distributed configuration management?",
+      answer:
+        "It is managing configuration for multiple independently running services from a coordinated external source, often with shared and service-specific settings.",
+    },
+    {
+      question: "How does a Spring Cloud Config Client obtain its configuration?",
+      answer:
+        "The client identifies itself, for example with `spring.application.name`, then imports configuration from Config Server, which returns matching properties from its configured backend.",
+    },
+    {
+      question: "Why should configuration changes be managed carefully across services?",
+      answer:
+        "A change can affect several services or environments, so it should be access-controlled, validated, and rolled out in a way that avoids inconsistent or incompatible settings.",
+    },
+  ],
 };

@@ -471,6 +471,141 @@ const additionalQuestions = {
         "React DevTools inspects the React component tree and its props and state, while the Elements panel inspects the rendered DOM and CSS.",
     },
   ],
+  59: [
+    {
+      question: "What does `useMemo()` cache?",
+      answer:
+        "It caches the result of a calculation and recomputes it when one of its dependencies changes.",
+    },
+    {
+      question: "How do `React.memo()`, `useMemo()`, and `useCallback()` differ?",
+      answer:
+        "`React.memo()` can skip rendering a component when its props are unchanged, `useMemo()` caches a calculated value, and `useCallback()` caches a function reference.",
+    },
+    {
+      question: "Why should memoization be used selectively?",
+      answer:
+        "Memoization has comparison and caching costs. Use it when profiling or a specific expensive calculation shows a meaningful benefit, not automatically for every component or value.",
+    },
+  ],
+  60: [
+    {
+      question: "What should a React component test verify?",
+      answer:
+        "It should verify observable behavior, such as the rendered content and the result of user interactions, rather than relying on implementation details.",
+    },
+    {
+      question: "What is the role of an assertion in a component test?",
+      answer:
+        "An assertion compares the actual UI or behavior with the expected result, such as checking that a counter displays the updated value after a click.",
+    },
+  ],
+  61: [
+    {
+      question: "Why prefer accessible queries such as `getByRole()` in React Testing Library?",
+      answer:
+        "They find elements in ways that reflect how users and assistive technologies identify them, encouraging accessible UI and resilient tests.",
+    },
+    {
+      question: "When should a test use an asynchronous query such as `findByText()`?",
+      answer:
+        "Use it when the expected element appears after asynchronous work, such as a request or a state update, because it waits for the element to become available.",
+    },
+  ],
+  62: [
+    {
+      question: "What is the focus of a unit test?",
+      answer:
+        "A unit test checks a small, isolated piece of behavior, such as a utility function or an individual component, against expected outcomes.",
+    },
+    {
+      question: "Why mock a dependency in a unit test?",
+      answer:
+        "A mock replaces an external dependency with a controlled implementation so the test can isolate the behavior under test and produce predictable results.",
+    },
+  ],
+  63: [
+    {
+      question: "How does an integration test differ from a unit test?",
+      answer:
+        "A unit test focuses on one isolated unit, while an integration test checks that connected pieces—such as components, state, and API behavior—work together.",
+    },
+    {
+      question: "Why mock an API response in a component integration test?",
+      answer:
+        "Mocking makes the test deterministic and independent of a live backend while allowing it to verify loading, success, and error UI behavior.",
+    },
+  ],
+  64: [
+    {
+      question: "When should ARIA attributes be added to a React element?",
+      answer:
+        "Prefer semantic HTML first. Add appropriate ARIA attributes when native semantics do not adequately communicate an element's role, name, or state to assistive technology.",
+    },
+    {
+      question: "What makes an interactive React control keyboard accessible?",
+      answer:
+        "Use native interactive elements such as buttons and links where possible, ensure they can be reached and operated by keyboard, and provide a visible focus indicator.",
+    },
+    {
+      question: "Why should form inputs have associated labels?",
+      answer:
+        "Labels give inputs an accessible name, helping screen-reader users understand their purpose and giving users a larger target to select.",
+    },
+  ],
+  65: [
+    {
+      question: "How does component composition support reusable UI architecture?",
+      answer:
+        "Composition combines focused components into larger interfaces, allowing the smaller pieces to be reused and customized through props and children.",
+    },
+    {
+      question: "What is the benefit of separating UI, data fetching, and business logic?",
+      answer:
+        "Clear responsibilities make components easier to understand, test, reuse, and change without tightly coupling unrelated concerns.",
+    },
+  ],
+  66: [
+    {
+      question: "What belongs in a `services` folder in a React project?",
+      answer:
+        "Reusable modules for external operations, such as API clients and functions that fetch or update server data.",
+    },
+    {
+      question: "When might a feature-based project structure be useful?",
+      answer:
+        "It can be useful as an application grows, grouping a feature's related components, hooks, services, and tests together for easier ownership and maintenance.",
+    },
+  ],
+  67: [
+    {
+      question: "How does Vite expose environment variables to client-side code?",
+      answer:
+        "Client-exposed variables are accessed through `import.meta.env` and must use the `VITE_` prefix by default.",
+    },
+    {
+      question: "Can a secret be kept private by placing it in a frontend `.env` file?",
+      answer:
+        "No. Variables included in a frontend build can be inspected by users. Keep private credentials on the backend and expose only non-secret configuration to the client.",
+    },
+  ],
+  68: [
+    {
+      question: "What does a Vite production build generate?",
+      answer:
+        "Running the configured build script, commonly `npm run build`, generates optimized static assets in the `dist` directory by default.",
+    },
+    {
+      question: "How can you verify a production build before deployment?",
+      answer:
+        "Run the production build, preview its generated output with the project's preview command, and check key routes, browser errors, network requests, and environment-specific configuration.",
+    },
+    {
+      question: "How should a deployed React single-page app handle direct navigation to nested routes?",
+      answer:
+        "Configure the hosting server to serve the app's entry HTML for client-side routes, while still serving real static assets and backend endpoints correctly.",
+    },
+  ],
 } satisfies Record<number, { question: string; answer: string }[]>;
 
 export const ReactPracticeQuestions: Record<
