@@ -9,6 +9,10 @@ import { auth } from "./pages/SERVER/firebaseConfig";
 
 const AuthPage = lazy(() => import("./pages/SERVER/AuthPage"));
 const Dashboard = lazy(() => import("./pages/dashboard"));
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
+const AssessmentPage = lazy(() => import("./pages/AssessmentPage"));
+const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
+const ResumeEditorPage = lazy(() => import("./pages/ResumeEditorPage"));
 const UserProfilePage = lazy(() => import("./pages/SERVER/UserProfilePage"));
 const JavaImpTopicsPage = lazy(
   () => import("./pages/JavaQuestions/JavaImpTopics"),
@@ -32,6 +36,9 @@ const WeeklyStudyPlan = lazy(
 );
 const ReactDeveloperRoadmap = lazy(
   () => import("./pages/ReactGuide/ReactDeveloperRoadmap"),
+);
+const ReactWeeklyStudyPlan = lazy(
+  () => import("./pages/ReactGuide/ReactWeeklyStudyPlan"),
 );
 const ReactImpQuestions = lazy(
   () => import("./pages/ReactQuestions/ReactImpQuestions"),
@@ -77,7 +84,39 @@ const App = () => (
           path="/"
           element={
             <ProtectedRoute>
+              <WelcomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/practice"
+          element={
+            <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/assessment"
+          element={
+            <ProtectedRoute>
+              <AssessmentPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/resume-builder"
+          element={
+            <ProtectedRoute>
+              <ResumeBuilderPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/resume-editor"
+          element={
+            <ProtectedRoute>
+              <ResumeEditorPage />
             </ProtectedRoute>
           }
         />
@@ -186,6 +225,14 @@ const App = () => (
           element={
             <ProtectedRoute>
               <ReactDeveloperRoadmap />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/react-study-plan"
+          element={
+            <ProtectedRoute>
+              <ReactWeeklyStudyPlan />
             </ProtectedRoute>
           }
         />
