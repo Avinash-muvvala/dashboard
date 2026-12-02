@@ -8,6 +8,7 @@ import {
   Grid,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Button,
   Divider,
@@ -17,6 +18,10 @@ import {
   Tooltip,
   MenuItem,
   Select,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -29,6 +34,11 @@ import BugReportIcon from "@mui/icons-material/BugReport";
 import CloudIcon from "@mui/icons-material/Cloud";
 import ApiIcon from "@mui/icons-material/Api";
 import { useNavigate } from "react-router-dom";
+import IndividualQuizCard from "./IndividualQuizCard";
+import { topicGuides } from "./topicGuides";
+import GuidedLessonFlow, {
+  guidedLessonStageCount,
+} from "../../components/GuidedLessonFlow";
 
 const phases = [
   {
@@ -555,6 +565,77 @@ const JavaBackendGuide = () => {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<PlanLength>(24);
+  const [selectedTopic, setSelectedTopic] = useState<{
+    phaseIndex: number;
+    topicIndex: number;
+  } | null>(null);
+  const [guidedFlowPosition, setGuidedFlowPosition] = useState<number | null>(
+    null,
+  );
+  const allTopics = phases.flatMap((phase, phaseIndex) =>
+    phase.topics.map((topic, topicIndex) => ({
+      phaseIndex,
+      topicIndex,
+      topic,
+    })),
+  );
+  const selectedTopicPosition = selectedTopic
+    ? allTopics.findIndex(
+        (topic) =>
+          topic.phaseIndex === selectedTopic.phaseIndex &&
+          topic.topicIndex === selectedTopic.topicIndex,
+      )
+    : -1;
+  const selectedTopicTitle =
+    selectedTopic &&
+    phases[selectedTopic.phaseIndex]?.topics[selectedTopic.topicIndex];
+  const selectedTopicGuide = selectedTopic
+    ? topicGuides[`${selectedTopic.phaseIndex + 1}-${selectedTopic.topicIndex}`]
+    : undefined;
+  const guidedFlowTopicPosition =
+    guidedFlowPosition === null
+      ? null
+      : Math.floor(guidedFlowPosition / guidedLessonStageCount);
+  const guidedFlowTopic =
+    guidedFlowTopicPosition === null
+      ? undefined
+      : allTopics[guidedFlowTopicPosition];
+  const guidedFlowGuide = guidedFlowTopic
+    ? topicGuides[`${guidedFlowTopic.phaseIndex + 1}-${guidedFlowTopic.topicIndex}`]
+    : undefined;
+
+  const startGuidedFlow = (phaseIndex: number) => {
+    const position = allTopics.findIndex(
+      (topic) => topic.phaseIndex === phaseIndex,
+    );
+    if (position >= 0) {
+      setGuidedFlowPosition(position * guidedLessonStageCount);
+    }
+  };
+
+  const moveGuidedFlow = (offset: number) => {
+    setGuidedFlowPosition((current) =>
+      current === null
+        ? null
+        : Math.max(
+            0,
+            Math.min(
+              allTopics.length * guidedLessonStageCount - 1,
+              current + offset,
+            ),
+          ),
+    );
+  };
+
+  const moveTopic = (offset: number) => {
+    const topic = allTopics[selectedTopicPosition + offset];
+    if (topic) {
+      setSelectedTopic({
+        phaseIndex: topic.phaseIndex,
+        topicIndex: topic.topicIndex,
+      });
+    }
+  };
 
   const toggleExpand = (phase: string) =>
     setExpanded((prev) => (prev === phase ? null : phase));
@@ -706,18 +787,50 @@ const JavaBackendGuide = () => {
             sx={{
               display: "flex",
               justifyContent: "space-between",
+              alignItems: "center",
               mb: 0.5,
             }}
           >
-            <Typography variant="caption" color="text.secondary">
-              Your progress
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, color: "#556FFF" }}
+            <Button
+              size="small"
+              aria-label="Clear Java guide progress"
+              onClick={() => setCompleted(new Set())}
+              sx={{
+                minWidth: 0,
+                p: 0,
+                color: "text.secondary",
+                fontSize: "caption.fontSize",
+                fontWeight: 400,
+                textTransform: "none",
+                "&:hover": {
+                  backgroundColor: "transparent",
+                  textDecoration: "underline",
+                },
+              }}
             >
-              {progress}%
-            </Typography>
+              Your progress
+            </Button>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography
+                variant="caption"
+                sx={{ fontWeight: 600, color: "#556FFF" }}
+              >
+                {progress}%
+              </Typography>
+              <Button
+                size="small"
+                onClick={() => setCompleted(new Set())}
+                sx={{
+                  minWidth: 0,
+                  textTransform: "none",
+                  color: "#b91c1c",
+                  backgroundColor: "#fee2e2",
+                  "&:hover": { backgroundColor: "#fecaca" },
+                }}
+              >
+                Clear progress
+              </Button>
+            </Box>
           </Box>
           <LinearProgress
             variant="determinate"
@@ -892,7 +1005,7 @@ const JavaBackendGuide = () => {
         </Typography>
 
         <Grid container spacing={2} sx={{ mb: 4 }}>
-          {phases.map((r) => {
+          {phases.map((r, phaseIndex) => {
             const isExpanded = expanded === r.phase;
             const isDone = completed.has(r.phase);
 
@@ -1001,8 +1114,15 @@ const JavaBackendGuide = () => {
                         }}
                       >
                         <List dense disablePadding>
-                          {r.topics.map((t) => (
-                            <ListItem key={t} disablePadding sx={{ py: 0.3 }}>
+                          {r.topics.map((t, topicIndex) => (
+                            <ListItemButton
+                              key={t}
+                              onClick={() =>
+                                setSelectedTopic({ phaseIndex, topicIndex })
+                              }
+                              aria-label={`Open lesson: ${t}`}
+                              sx={{ py: 0.3, borderRadius: 1 }}
+                            >
                               <Box
                                 sx={{
                                   width: 5,
@@ -1023,9 +1143,18 @@ const JavaBackendGuide = () => {
                                 }}
                                 sx={{ color: "text.secondary" }}
                               />
-                            </ListItem>
+                            </ListItemButton>
                           ))}
                         </List>
+
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => startGuidedFlow(phaseIndex)}
+                          sx={{ mt: 1, textTransform: "none" }}
+                        >
+                          Start guided flow
+                        </Button>
 
                         <Tooltip
                           title={
@@ -1052,6 +1181,131 @@ const JavaBackendGuide = () => {
             );
           })}
         </Grid>
+
+        <Dialog
+          open={selectedTopic !== null}
+          onClose={() => setSelectedTopic(null)}
+          maxWidth="md"
+          fullWidth
+        >
+          <DialogTitle>
+            {selectedTopicTitle}
+            {selectedTopic && (
+              <Typography
+                component="span"
+                variant="body2"
+                color="text.secondary"
+                sx={{ display: "block", mt: 0.5 }}
+              >
+                Lesson {selectedTopicPosition + 1} of {allTopics.length}
+              </Typography>
+            )}
+          </DialogTitle>
+          <DialogContent dividers>
+            <LinearProgress
+              variant="determinate"
+              value={((selectedTopicPosition + 1) / allTopics.length) * 100}
+              sx={{ mb: 3, borderRadius: 99 }}
+            />
+            {selectedTopicGuide ? (
+              <>
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 800, mb: 1 }}
+                >
+                  Lesson
+                </Typography>
+                <Typography
+                  color="text.secondary"
+                  sx={{ lineHeight: 1.7, mb: 2 }}
+                >
+                  {selectedTopicGuide.theory}
+                </Typography>
+                <List dense disablePadding sx={{ mb: 2 }}>
+                  {selectedTopicGuide.keyPoints.map((point) => (
+                    <ListItem key={point} disablePadding sx={{ py: 0.25 }}>
+                      <ListItemText primary={point} />
+                    </ListItem>
+                  ))}
+                </List>
+
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 800, mb: 1 }}
+                >
+                  Example
+                </Typography>
+                <Box
+                  component="pre"
+                  sx={{
+                    m: 0,
+                    mb: 3,
+                    p: 2,
+                    overflowX: "auto",
+                    borderRadius: 2,
+                    bgcolor: "#f4f7fb",
+                    fontSize: 13,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <code>{selectedTopicGuide.code}</code>
+                </Box>
+
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 800, mb: 2 }}
+                >
+                  Knowledge check
+                </Typography>
+                {selectedTopicGuide.quizzes.map((quiz, index) => (
+                  <IndividualQuizCard
+                    key={`${selectedTopicTitle}-${index}`}
+                    quiz={quiz}
+                    index={index}
+                    color="#556FFF"
+                  />
+                ))}
+              </>
+            ) : (
+              <Typography color="text.secondary">
+                Lesson content for this topic is not available yet.
+              </Typography>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            <Button
+              onClick={() => moveTopic(-1)}
+              disabled={selectedTopicPosition <= 0}
+            >
+              Previous topic
+            </Button>
+            <Button
+              onClick={() => moveTopic(1)}
+              disabled={selectedTopicPosition >= allTopics.length - 1}
+            >
+              Next topic
+            </Button>
+            <Button onClick={() => setSelectedTopic(null)}>Close</Button>
+          </DialogActions>
+        </Dialog>
+
+        <GuidedLessonFlow
+          open={guidedFlowPosition !== null}
+          title={guidedFlowTopic?.topic ?? ""}
+          context={
+            guidedFlowTopic
+              ? `${phases[guidedFlowTopic.phaseIndex].topic} · ${phases[guidedFlowTopic.phaseIndex].weeks}`
+              : ""
+          }
+          lesson={guidedFlowGuide}
+          stepIndex={guidedFlowPosition ?? 0}
+          stepCount={allTopics.length * guidedLessonStageCount}
+          topicIndex={guidedFlowTopicPosition ?? 0}
+          topicCount={allTopics.length}
+          onClose={() => setGuidedFlowPosition(null)}
+          onPrevious={() => moveGuidedFlow(-1)}
+          onNext={() => moveGuidedFlow(1)}
+        />
 
         {/* Skills You'll Build */}
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>

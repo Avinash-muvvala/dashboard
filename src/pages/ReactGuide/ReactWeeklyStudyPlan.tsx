@@ -272,6 +272,11 @@ const ReactWeeklyStudyPlan = () => {
     });
   };
 
+  const clearProgress = () => {
+    setCheckedTopics({});
+    setCheckedCoding({});
+  };
+
   const openPractice = (index: number, task: string) => {
     const key = `${selectedWeek.week}-coding-${index}`;
     setPracticeTarget({
@@ -568,6 +573,19 @@ const ReactWeeklyStudyPlan = () => {
             >
               {overallProgress}%
             </Typography>
+            <Button
+              variant="outlined"
+              color="error"
+              size="small"
+              disabled={
+                !Object.values(checkedTopics).some(Boolean) &&
+                !Object.values(checkedCoding).some(Boolean)
+              }
+              onClick={clearProgress}
+              sx={{ textTransform: "none", fontWeight: 700 }}
+            >
+              Clear progress
+            </Button>
           </Box>
 
           <Box

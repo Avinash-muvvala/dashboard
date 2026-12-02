@@ -1435,6 +1435,11 @@ const WeeklyStudyPlan = () => {
   const toggleCoding = (key: string) =>
     setCheckedCoding((p) => ({ ...p, [key]: !p[key] }));
 
+  const clearProgress = () => {
+    setCheckedTopics({});
+    setCheckedCoding({});
+  };
+
   const getTab = (week: number): TabKey => activeTabs[week] ?? "topics";
   const setTab = (week: number, tab: TabKey) =>
     setActiveTabs((p) => ({ ...p, [week]: tab }));
@@ -1575,7 +1580,7 @@ const WeeklyStudyPlan = () => {
 
             <Chip
               icon={<MenuBookIcon sx={{ color: "inherit !important" }} />}
-              label="YOUR 24-WEEK JAVA JOURNEY"
+              // label="YOUR 24-WEEK JAVA JOURNEY"
               size="small"
               sx={{
                 mb: 1.5,
@@ -1764,6 +1769,19 @@ const WeeklyStudyPlan = () => {
           >
             {overallProgress}%
           </Typography>
+          <Button
+            variant="outlined"
+            color="error"
+            size="small"
+            disabled={
+              !Object.values(checkedTopics).some(Boolean) &&
+              !Object.values(checkedCoding).some(Boolean)
+            }
+            onClick={clearProgress}
+            sx={{ textTransform: "none", fontWeight: 700 }}
+          >
+            Clear progress
+          </Button>
         </Box>
 
         {/* Study workspace */}

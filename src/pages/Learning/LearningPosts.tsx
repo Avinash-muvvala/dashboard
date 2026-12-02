@@ -99,13 +99,13 @@ const posts: Post[] = [
     kind: "Guide",
     route: "/react-guide",
   },
-  {
-    title: "Questions Asked by Companies",
-    description: "Browse interview question PDFs company by company.",
-    category: "Full Stack",
-    kind: "Questions",
-    route: "/CompanyQuestions",
-  },
+  // {
+  //   title: "Questions Asked by Companies",
+  //   description: "Browse interview question PDFs company by company.",
+  //   category: "Full Stack",
+  //   kind: "Questions",
+  //   route: "/CompanyQuestions",
+  // },
   {
     title: "SQL Interview Practice",
     description:

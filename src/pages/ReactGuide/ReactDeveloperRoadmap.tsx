@@ -17,6 +17,7 @@ import {
   LinearProgress,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   MenuItem,
   Select,
@@ -34,6 +35,9 @@ import { useNavigate } from "react-router-dom";
 import IndividualQuizCard from "../JavaGuide/IndividualQuizCard";
 import { topicGuides } from "./topicGuides";
 import { reactWeeks } from "./weeks";
+import GuidedLessonFlow, {
+  guidedLessonStageCount,
+} from "../../components/GuidedLessonFlow";
 
 type PlanLength = 4 | 12 | 24;
 
@@ -181,8 +185,83 @@ const ReactDeveloperRoadmap = () => {
   );
   const [expandedPhase, setExpandedPhase] = useState<number | null>(null);
   const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<{
+    phaseIndex: number;
+    topicIndex: number;
+  } | null>(null);
+  const [guidedFlowPosition, setGuidedFlowPosition] = useState<number | null>(
+    null,
+  );
+  const allTopics = phases.flatMap((phase, phaseIndex) =>
+    phase.topics.map((topic, topicIndex) => ({
+      phaseIndex,
+      topicIndex,
+      topic,
+    })),
+  );
+  const selectedTopicPosition = selectedTopic
+    ? allTopics.findIndex(
+        (topic) =>
+          topic.phaseIndex === selectedTopic.phaseIndex &&
+          topic.topicIndex === selectedTopic.topicIndex,
+      )
+    : -1;
+  const selectedTopicTitle =
+    selectedTopic &&
+    phases[selectedTopic.phaseIndex]?.topics[selectedTopic.topicIndex];
   const selectedWeekGuide =
     selectedWeek === null ? undefined : topicGuides[selectedWeek];
+  const guidedFlowTopicPosition =
+    guidedFlowPosition === null
+      ? null
+      : Math.floor(guidedFlowPosition / guidedLessonStageCount);
+  const guidedFlowTopic =
+    guidedFlowTopicPosition === null
+      ? undefined
+      : allTopics[guidedFlowTopicPosition];
+  const guidedFlowWeek = guidedFlowTopic
+    ? guidedFlowTopic.phaseIndex * 6 + guidedFlowTopic.topicIndex + 1
+    : null;
+  const guidedFlowGuide =
+    guidedFlowWeek === null ? undefined : topicGuides[guidedFlowWeek];
+
+  const startGuidedFlow = (phaseIndex: number) => {
+    const position = allTopics.findIndex(
+      (topic) => topic.phaseIndex === phaseIndex,
+    );
+    if (position >= 0) {
+      setGuidedFlowPosition(position * guidedLessonStageCount);
+    }
+  };
+
+  const moveGuidedFlow = (offset: number) => {
+    setGuidedFlowPosition((current) =>
+      current === null
+        ? null
+        : Math.max(
+            0,
+            Math.min(
+              allTopics.length * guidedLessonStageCount - 1,
+              current + offset,
+            ),
+          ),
+    );
+  };
+
+  const openTopic = (phaseIndex: number, topicIndex: number) => {
+    setSelectedTopic({ phaseIndex, topicIndex });
+    setSelectedWeek(phaseIndex * 6 + topicIndex + 1);
+  };
+
+  const moveTopic = (offset: number) => {
+    const topic = allTopics[selectedTopicPosition + offset];
+    if (topic) openTopic(topic.phaseIndex, topic.topicIndex);
+  };
+
+  const closeWeekGuide = () => {
+    setSelectedWeek(null);
+    setSelectedTopic(null);
+  };
 
   const toggleComplete = (phaseId: number) => {
     setCompletedPhases((current) => {
@@ -314,17 +393,53 @@ const ReactDeveloperRoadmap = () => {
 
         <Box sx={{ mb: 4 }}>
           <Box
-            sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 0.5,
+            }}
           >
-            <Typography variant="caption" color="text.secondary">
-              Roadmap progress
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{ color: "#556FFF", fontWeight: 800 }}
+            <Button
+              size="small"
+              aria-label="Clear React guide progress"
+              onClick={() => setCompletedPhases(new Set())}
+              sx={{
+                minWidth: 0,
+                p: 0,
+                color: "text.secondary",
+                fontSize: "caption.fontSize",
+                fontWeight: 400,
+                textTransform: "none",
+                "&:hover": {
+                  backgroundColor: "transparent",
+                  textDecoration: "underline",
+                },
+              }}
             >
-              {progress}%
-            </Typography>
+              Roadmap progress
+            </Button>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography
+                variant="caption"
+                sx={{ color: "#556FFF", fontWeight: 800 }}
+              >
+                {progress}%
+              </Typography>
+              <Button
+                size="small"
+                onClick={() => setCompletedPhases(new Set())}
+                sx={{
+                  minWidth: 0,
+                  textTransform: "none",
+                  color: "#b91c1c",
+                  backgroundColor: "#fee2e2",
+                  "&:hover": { backgroundColor: "#fecaca" },
+                }}
+              >
+                Clear progress
+              </Button>
+            </Box>
           </Box>
           <LinearProgress
             variant="determinate"
@@ -411,7 +526,10 @@ const ReactDeveloperRoadmap = () => {
                     </Typography>
                     <Button
                       size="small"
-                      onClick={() => setSelectedWeek(week.week)}
+                      onClick={() => {
+                        setSelectedTopic(null);
+                        setSelectedWeek(week.week);
+                      }}
                       sx={{
                         display: "block",
                         mt: 0.25,
@@ -567,17 +685,32 @@ const ReactDeveloperRoadmap = () => {
                           TOPICS
                         </Typography>
                         <List dense disablePadding sx={{ mb: 1.5 }}>
-                          {phase.topics.map((item) => (
-                            <ListItem key={item} disablePadding>
+                          {phase.topics.map((item, topicIndex) => (
+                            <ListItemButton
+                              key={item}
+                              onClick={() =>
+                                openTopic(phase.id - 1, topicIndex)
+                              }
+                              aria-label={`Open lesson: ${item}`}
+                              sx={{ borderRadius: 1, py: 0.25 }}
+                            >
                               <ListItemText
                                 primary={item}
                                 slotProps={{
                                   primary: { sx: { fontSize: "0.78rem" } },
                                 }}
                               />
-                            </ListItem>
+                            </ListItemButton>
                           ))}
                         </List>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => startGuidedFlow(phase.id - 1)}
+                          sx={{ mb: 1.5, textTransform: "none" }}
+                        >
+                          Start guided flow
+                        </Button>
                         <Typography
                           variant="caption"
                           sx={{ fontWeight: 800, color: phase.color }}
@@ -758,36 +891,73 @@ const ReactDeveloperRoadmap = () => {
         {selectedWeekGuide && (
           <Dialog
             open={selectedWeek !== null}
-            onClose={() => setSelectedWeek(null)}
+            onClose={closeWeekGuide}
             maxWidth="md"
             fullWidth
           >
             <DialogTitle sx={{ pr: 7, fontWeight: 800 }}>
               Week {selectedWeekGuide.week}: {selectedWeekGuide.title}
+              {selectedTopicTitle && (
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ display: "block", mt: 0.5 }}
+                >
+                  {selectedTopicTitle}
+                </Typography>
+              )}
               <IconButton
                 aria-label="Close weekly guide"
-                onClick={() => setSelectedWeek(null)}
+                onClick={closeWeekGuide}
                 sx={{ position: "absolute", right: 8, top: 8 }}
               >
                 <CloseIcon />
               </IconButton>
             </DialogTitle>
             <DialogContent dividers>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1 }}>
-                Topics
-              </Typography>
-              <List dense disablePadding sx={{ mb: 2 }}>
-                {selectedWeekGuide.topics.map((topic) => (
-                  <ListItem key={topic} disablePadding sx={{ py: 0.25 }}>
-                    <ListItemText primary={topic} />
-                  </ListItem>
-                ))}
-              </List>
+              {selectedTopic ? (
+                <Box sx={{ mb: 2 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ display: "block", mb: 0.5 }}
+                  >
+                    Topic {selectedTopicPosition + 1} of {allTopics.length}
+                  </Typography>
+                  <LinearProgress
+                    variant="determinate"
+                    value={
+                      ((selectedTopicPosition + 1) / allTopics.length) * 100
+                    }
+                    sx={{ borderRadius: 99 }}
+                  />
+                </Box>
+              ) : (
+                <>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 800, mb: 1 }}
+                  >
+                    Topics
+                  </Typography>
+                  <List dense disablePadding sx={{ mb: 2 }}>
+                    {selectedWeekGuide.topics.map((topic) => (
+                      <ListItem key={topic} disablePadding sx={{ py: 0.25 }}>
+                        <ListItemText primary={topic} />
+                      </ListItem>
+                    ))}
+                  </List>
+                </>
+              )}
 
               <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1 }}>
                 Guide
               </Typography>
-              <Typography color="text.secondary" sx={{ lineHeight: 1.7, mb: 2 }}>
+              <Typography
+                color="text.secondary"
+                sx={{ lineHeight: 1.7, mb: 2 }}
+              >
                 {selectedWeekGuide.theory}
               </Typography>
               <List dense disablePadding sx={{ mb: 2 }}>
@@ -830,10 +1000,43 @@ const ReactDeveloperRoadmap = () => {
               ))}
             </DialogContent>
             <DialogActions sx={{ px: 3, py: 2 }}>
-              <Button onClick={() => setSelectedWeek(null)}>Close</Button>
+              {selectedTopic && (
+                <>
+                  <Button
+                    onClick={() => moveTopic(-1)}
+                    disabled={selectedTopicPosition <= 0}
+                  >
+                    Previous topic
+                  </Button>
+                  <Button
+                    onClick={() => moveTopic(1)}
+                    disabled={selectedTopicPosition >= allTopics.length - 1}
+                  >
+                    Next topic
+                  </Button>
+                </>
+              )}
+              <Button onClick={closeWeekGuide}>Close</Button>
             </DialogActions>
           </Dialog>
         )}
+        <GuidedLessonFlow
+          open={guidedFlowPosition !== null}
+          title={guidedFlowTopic?.topic ?? ""}
+          context={
+            guidedFlowTopic && guidedFlowWeek !== null
+              ? `Week ${guidedFlowWeek}: ${topicGuides[guidedFlowWeek].title}`
+              : ""
+          }
+          lesson={guidedFlowGuide}
+          stepIndex={guidedFlowPosition ?? 0}
+          stepCount={allTopics.length * guidedLessonStageCount}
+          topicIndex={guidedFlowTopicPosition ?? 0}
+          topicCount={allTopics.length}
+          onClose={() => setGuidedFlowPosition(null)}
+          onPrevious={() => moveGuidedFlow(-1)}
+          onNext={() => moveGuidedFlow(1)}
+        />
       </Box>
     </Box>
   );

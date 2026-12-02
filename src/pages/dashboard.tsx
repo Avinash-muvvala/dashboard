@@ -18,6 +18,7 @@ import {
   Stack,
   Tab,
   Tabs,
+  TextField,
   Typography,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -383,6 +384,7 @@ const Dashboard = () => {
       () => readDashboardStorage().selectedDifficulty ?? null,
     );
   const [isRevisionMode, setIsRevisionMode] = useState(false);
+  const [revisionSearch, setRevisionSearch] = useState("");
   const [isStreamsMode, setIsStreamsMode] = useState(
     () =>
       readCompilerSession()?.day === "Java Streams" ||
@@ -599,6 +601,32 @@ const Dashboard = () => {
     [isRevisionMode, isStreamsMode, selectedLanguage, selectedDay],
   );
 
+  const displayedTasks = useMemo(() => {
+    const searchTerm = revisionSearch.trim().toLowerCase();
+
+    return tasks
+      .map((question, index) => ({ question, index }))
+      .filter(({ question }) => {
+        if (!isRevisionMode || !searchTerm) return true;
+
+        const searchableText =
+          typeof question === "string"
+            ? question
+            : [
+                question.question,
+                question.explanation,
+                question.inputs,
+                question.expectedOutput,
+                question.pattern,
+                question.hint,
+              ]
+                .filter((value): value is string => Boolean(value))
+                .join(" ");
+
+        return searchableText.toLowerCase().includes(searchTerm);
+      });
+  }, [tasks, isRevisionMode, revisionSearch]);
+
   const isTaskCompleted = (taskIndex: number) => {
     return completedTasks.some(
       (task) =>
@@ -647,6 +675,22 @@ const Dashboard = () => {
       sessionStorage.removeItem("codeMasteryCompilerSession");
     } catch {
       // Ignore storage errors while closing the compiler.
+    }
+    if (selectedLanguage === "JavaScript" && currentTaskIndex !== null) {
+      const draftKey = `${selectedLanguage}_${currentPracticeDay}_${currentTaskIndex}`;
+      const saved = readDashboardStorage();
+      const drafts = { ...saved.drafts };
+      delete drafts[draftKey];
+
+      try {
+        localStorage.setItem(
+          dashboardStorageKey,
+          JSON.stringify({ ...saved, drafts }),
+        );
+      } catch {
+        // Ignore storage errors while closing the compiler.
+      }
+      setSubmissionCode("");
     }
     setOpenSubmissionDialog(false);
     setCurrentTaskIndex(null);
@@ -939,120 +983,6 @@ sys.stderr = sys.__stderr__
     );
     setHistorySubmissions(task?.submissions || []);
     setOpenHistoryDialog(true);
-  };
-
-  const EXPLANATION_VIDEOS: Record<string, string[]> = {
-    java: [
-      "https://youtu.be/KLlXCFG5TnA",
-      "https://youtu.be/1pkOgXD63yU",
-      "https://youtu.be/3OamzN90kPg",
-      "https://youtu.be/bNvIQI2wAjk",
-      "https://youtu.be/5WZl3MMT0Eg",
-      "https://youtu.be/lXVy6YWFcRM",
-      "https://youtu.be/nIVW4P8b1VA",
-      "https://youtu.be/U8XENwh8Oy8",
-      "https://youtu.be/jzZsG8n2R9A",
-      "https://youtu.be/UuiTKBwPgAo",
-      "https://youtu.be/gVUrDV4tZfY",
-      "https://youtu.be/5Km3utixwZs",
-      "https://youtu.be/RyBM56RIWrM",
-      "https://youtu.be/WnPLSRLSANE",
-      "https://youtu.be/UcoN6UjAI64",
-      "https://youtu.be/Y0lT9Fck7qI",
-      "https://youtu.be/H9bfqozjoqs",
-      "https://youtu.be/cjWnW0hdF1Y",
-      "https://youtu.be/Ua0GhsJSlWM",
-      "https://youtu.be/Sx9NNgInc3A",
-      "https://youtu.be/GBKI9VSKdGg",
-      "https://youtu.be/73r3KWiEvyk",
-      "https://youtu.be/rWAJCfYYOvM",
-      "https://youtu.be/6aEyTjOwlJU",
-      "https://youtu.be/IlEsdxuD4lY",
-      "https://youtu.be/Yan0cv2cLy8",
-      "https://youtu.be/mQeF6bN8hMk",
-      "https://youtu.be/EgI5nU9etnU",
-      "https://youtu.be/s-VkcjHqkGI",
-      "https://youtu.be/pV2kpPD66nE",
-      "https://youtu.be/P6RZZMu_maU",
-      "https://youtu.be/6kTZYvNNyps",
-      "https://youtu.be/bXsUuownnoQ",
-      "https://youtu.be/8f1XPm4WOUc",
-      "https://youtu.be/A8NUOmlwOlM",
-      "https://youtu.be/44H3cEC2fFM",
-      "https://youtu.be/nONCGxWoUfM",
-      "https://youtu.be/PaJxqZVPhbg",
-      "https://youtu.be/FdzJmTCVyJU",
-      "https://youtu.be/G0_I-ZF0S38",
-      "https://youtu.be/gBTe7lFR3vc",
-      "https://youtu.be/XIdigk956u0",
-      "https://youtu.be/q5a5OiGbT6Q",
-      "https://youtu.be/XVuQxVej6y8",
-      "https://youtu.be/S5bfdUTrKLM",
-      "https://youtu.be/T41rL0L3Pnw",
-      "https://youtu.be/BJnMZNwUk1M",
-      "https://youtu.be/fMSJSS7eO1w",
-      "https://youtu.be/pfiQ_PS1g8E",
-      "https://youtu.be/wiGpQwVHdE0",
-      "https://youtu.be/gqXU1UyA8pk",
-      "https://youtu.be/jSto0O4AJbM",
-      "https://youtu.be/9UtInBqnCgA",
-      "https://youtu.be/vzdNOK2oB2E",
-      "https://youtu.be/WTzjTskDFMg",
-      "https://youtu.be/jJXJ16kPFWg",
-      "https://youtu.be/XYQecbcd6_c",
-      "https://youtu.be/4RACzI5-du8",
-      "https://youtu.be/B1k_sxOSgv8",
-      "https://youtu.be/hTM3phVI6YQ",
-      "https://youtu.be/vRbbcKXCxOw",
-      "https://youtu.be/OnSn2XEQ4MY",
-      "https://youtu.be/Hr5cWUld4vU",
-      "https://youtu.be/6ZnyEApgFYg",
-      "https://youtu.be/u4JAi2JJhI8",
-      "https://youtu.be/E36O5SWp-LE",
-      "https://youtu.be/ihj4IQGZ2zc",
-      "https://youtu.be/s6ATEkipzow",
-      "https://youtu.be/5LUXSvjmGCw",
-      "https://youtu.be/gs2LMfuOR9k",
-      "https://youtu.be/oobqoCJlHA0",
-      "https://youtu.be/BTf05gs_8iU",
-      "https://youtu.be/asbcE9mZz_U",
-      "https://youtu.be/q5a5OiGbT6Q",
-      "https://youtu.be/YPTqKIgVk-k",
-      "https://youtu.be/itmhHWaHupI",
-    ],
-    python: [
-      "https://youtu.be/xxx",
-      "https://youtu.be/yyy",
-      // ... your python videos
-    ],
-    javascript: [
-      "https://youtu.be/aaa",
-      "https://youtu.be/bbb",
-      // ... your javascript videos
-    ],
-  };
-
-  // 2. The function — takes the task index, opens the matching video
-  const youtubeExplain = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    taskIndex: number,
-  ) => {
-    e.preventDefault();
-    const videos = EXPLANATION_VIDEOS[selectedLanguage.toLowerCase()];
-
-    if (!videos) {
-      console.warn(
-        `No explanation videos found for language: ${selectedLanguage}`,
-      );
-      return;
-    }
-
-    const url = videos[taskIndex];
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-    } else {
-      console.warn(`No video for ${selectedLanguage} task index: ${taskIndex}`);
-    }
   };
 
   // solutions
@@ -2319,7 +2249,27 @@ sys.stderr = sys.__stderr__
               {(hasSelectedDay || isRevisionMode || isStreamsMode) && (
                 <Grid size={{ xs: 12 }}>
                   <Grid container spacing={1.5}>
-                    {tasks.map((question, index) => (
+                    {isRevisionMode && (
+                      <Grid size={{ xs: 12 }}>
+                        <TextField
+                          fullWidth
+                          label="Search revision questions"
+                          placeholder="Type a question, topic, or keyword"
+                          value={revisionSearch}
+                          onChange={(event) =>
+                            setRevisionSearch(event.target.value)
+                          }
+                        />
+                      </Grid>
+                    )}
+                    {displayedTasks.length === 0 && (
+                      <Grid size={{ xs: 12 }}>
+                        <Typography color="text.secondary">
+                          No revision questions match your search.
+                        </Typography>
+                      </Grid>
+                    )}
+                    {displayedTasks.map(({ question, index }) => (
                       <Grid size={{ xs: 12, sm: 6 }} key={index}>
                         <Card
                           sx={{
@@ -2575,7 +2525,7 @@ sys.stderr = sys.__stderr__
                                 >
                                   Code Now
                                 </Button>
-                                {!isRevisionMode && !isStreamsMode && (
+                                {!isStreamsMode && (
                                   <Button
                                     fullWidth
                                     variant="outlined"
@@ -2599,23 +2549,6 @@ sys.stderr = sys.__stderr__
                                     onClick={() => openSolution(index)}
                                   >
                                     Solution
-                                  </Button>
-                                )}
-                                {!isStreamsMode && (
-                                  <Button
-                                    fullWidth
-                                    variant="outlined"
-                                    sx={{
-                                      flex: { xs: "1 1 100%", sm: 1 },
-                                      minWidth: { xs: "100%", sm: 100 },
-                                      fontSize: {
-                                        xs: "0.78rem",
-                                        sm: "0.82rem",
-                                      },
-                                    }}
-                                    onClick={(e) => youtubeExplain(e, index)}
-                                  >
-                                    Explanation
                                   </Button>
                                 )}
                               </Stack>
