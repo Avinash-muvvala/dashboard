@@ -5,6 +5,7 @@ export type QuestionEntry = {
   explanation: string;
   inputs: string;
   expectedOutput?: string;
+  examples?: { input: string; output: string; explanation?: string }[];
 };
 
 export const pythonQuestions: Record<DayType, QuestionEntry[]> = {
@@ -517,8 +518,26 @@ export const pythonQuestions: Record<DayType, QuestionEntry[]> = {
     {
       question: "Two Sum",
       explanation:
-        "Find two indices in an array whose values sum to a target. Return exactly one answer using a hash map in O(n).",
-      inputs: "Array: [2,7,11,15], target=9 → [0,1]",
+        "Given an integer array nums and an integer target, return the indices of two different elements whose values add up to target. Every input has exactly one valid pair. You cannot use the same element twice, and return the smaller index first.",
+      inputs: "nums = [3, 4, 5, 6], target = 7",
+      expectedOutput: "[0, 1]",
+      examples: [
+        {
+          input: "nums = [3, 4, 5, 6], target = 7",
+          output: "[0, 1]",
+          explanation: "nums[0] + nums[1] = 3 + 4 = 7.",
+        },
+        {
+          input: "nums = [4, 5, 6], target = 10",
+          output: "[0, 2]",
+          explanation: "nums[0] + nums[2] = 4 + 6 = 10.",
+        },
+        {
+          input: "nums = [5, 5], target = 10",
+          output: "[0, 1]",
+          explanation: "The two equal values are at different indices.",
+        },
+      ],
     },
     {
       question: "Best Time to Buy and Sell Stock",

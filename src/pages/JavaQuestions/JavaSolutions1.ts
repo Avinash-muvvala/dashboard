@@ -250,7 +250,7 @@ export const javaSolutions: Record<DayType, SolutionData[]> = {
   "Day 5": [
     {
       problem: "Sliding Window Maximum",
-      link: "https://leetcode.com/problems/sliding-window-maximum/",
+      link: "https://neetcode.io/solutions/sliding-window-maximum",
       approaches: [
         {
           name: "Monotonic Deque (Optimal)",

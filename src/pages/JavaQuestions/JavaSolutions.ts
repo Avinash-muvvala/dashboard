@@ -202,6 +202,28 @@ export const javaSolutions: Record<DayType, SolutionData[]> = {
         },
       ],
     },
+    {
+      problem: "Range of Each Prefix",
+      link: "",
+      approaches: [
+        {
+          name: "Brute Force Prefix Scan",
+          timeComplexity: "O(n^2)",
+          spaceComplexity: "O(n)",
+          explanation:
+            "For each index, scan all earlier elements to find the maximum and minimum up to that position. Store their difference in the output array.",
+          code: "int[] values = {6,2,8,5,10};\nint[] output = new int[values.length];\nfor(int i = 0; i < values.length; i++){\n    int max = values[i];\n    int min = values[i];\n    for(int j = 0; j < i; j++){\n        max = Math.max(max, values[j]);\n        min = Math.min(min, values[j]);\n    }\n    output[i] = max - min;\n}\nSystem.out.println(Arrays.toString(output));",
+        },
+        {
+          name: "Running Maximum and Minimum",
+          timeComplexity: "O(n)",
+          spaceComplexity: "O(n)",
+          explanation:
+            "Traverse the array once while updating the running maximum and minimum. Their difference is the answer for the current index. The O(n) space is for the output array; extra working space is O(1).",
+          code: "int[] values = {6,2,8,5,10};\nint[] output = new int[values.length];\nint max = Integer.MIN_VALUE;\nint min = Integer.MAX_VALUE;\nfor(int i = 0; i < values.length; i++){\n    max = Math.max(max, values[i]);\n    min = Math.min(min, values[i]);\n    output[i] = max - min;\n}\nSystem.out.println(Arrays.toString(output));",
+        },
+      ],
+    },
   ],
   "Day 4": [
     {
@@ -250,7 +272,7 @@ export const javaSolutions: Record<DayType, SolutionData[]> = {
   "Day 5": [
     {
       problem: "Sliding Window Maximum",
-      link: "https://leetcode.com/problems/sliding-window-maximum/",
+      link: "https://neetcode.io/solutions/sliding-window-maximum",
       approaches: [
         {
           name: "Monotonic Deque (Optimal)",
@@ -267,6 +289,20 @@ export const javaSolutions: Record<DayType, SolutionData[]> = {
           explanation:
             "Divide the input array into blocks of size k. Precompute two tracking arrays: 'left' and 'right'. 'left[i]' stores the maximum element from the start of its block up to index i (sweeping left-to-right). 'right[i]' stores the maximum element from index i to the end of its block (sweeping right-to-left). For any sliding window spanning from index i to j, the maximum value is simply the maximum of right[i] (max of the suffix in the first block) and left[j] (max of the prefix in the second block).",
           code: "public int[] maxSlidingWindow(int[] nums, int k) {\n    int n = nums.length;\n    if (n == 0 || k == 0) return new int[0];\n    \n    int[] left = new int[n];\n    int[] right = new int[n];\n    \n    // Populate left-to-right block max\n    for (int i = 0; i < n; i++) {\n        if (i % k == 0) {\n            left[i] = nums[i]; // Block start\n        } else {\n            left[i] = Math.max(left[i - 1], nums[i]);\n        }\n    }\n    \n    // Populate right-to-left block max\n    for (int i = n - 1; i >= 0; i--) {\n        if (i == n - 1 || (i + 1) % k == 0) {\n            right[i] = nums[i]; // Block end\n        } else {\n            right[i] = Math.max(right[i + 1], nums[i]);\n        }\n    }\n    \n    int[] result = new int[n - k + 1];\n    for (int i = 0; i <= n - k; i++) {\n        result[i] = Math.max(right[i], left[i + k - 1]);\n    }\n    \n    return result;\n}",
+        },
+      ],
+    },
+    {
+      problem: "Maximum Sum Subarray of Size K",
+      link: "https://neetcode.io/solutions/maximum-sum-of-distinct-subarrays-with-length-k",
+      approaches: [
+        {
+          name: "Fixed-Size Sliding Window (Optimal)",
+          timeComplexity: "O(n)",
+          spaceComplexity: "O(n) for the window sums",
+          explanation:
+            "Compute the first window sum, then slide the window by subtracting the outgoing value and adding the incoming value. Store each sum and update the maximum window's starting index.",
+          code: 'int[] windowSums = new int[nums.length - k + 1];\nint windowSum = 0;\nfor (int i = 0; i < k; i++) windowSum += nums[i];\nwindowSums[0] = windowSum;\nint maxSum = windowSum, maxStart = 0;\nfor (int start = 1; start < windowSums.length; start++) {\n    windowSum += nums[start + k - 1] - nums[start - 1];\n    windowSums[start] = windowSum;\n    if (windowSum > maxSum) {\n        maxSum = windowSum;\n        maxStart = start;\n    }\n}\nint[] maxWindow = Arrays.copyOfRange(nums, maxStart, maxStart + k);\nSystem.out.println(Arrays.toString(windowSums));\nSystem.out.println("Maximum sum: " + maxSum);\nSystem.out.println("Window values: " + Arrays.toString(maxWindow));',
         },
       ],
     },
@@ -386,6 +422,20 @@ export const javaSolutions: Record<DayType, SolutionData[]> = {
           explanation:
             "Iterate through the string and map each character to its occurrence frequency using a HashMap. Afterward, loop through the key set to identify and print duplicate entries with a frequency higher than 1.",
           code: 'String str = "aabcaadcdefe";\nMap<Character, Integer> hh = new HashMap<>();\nint count;\nfor(int i = 0; i < str.length(); i++) {\n    if(hh.containsKey(str.charAt(i))) {\n        count = hh.get(str.charAt(i));\n        hh.put(str.charAt(i), count + 1);\n    } else {\n        hh.put(str.charAt(i), 1);\n    }\n}\nfor(char key : hh.keySet()) {\n    if(hh.get(key) > 1) {\n        System.out.println(key + "--->" + hh.get(key));\n    }\n}',
+        },
+      ],
+    },
+    {
+      problem: "Character Frequency Count",
+      link: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html",
+      approaches: [
+        {
+          name: "HashMap Frequency Counter",
+          timeComplexity: "O(n)",
+          spaceComplexity: "O(u), where u is the number of distinct characters",
+          explanation:
+            "Visit each character once and increment its count in a map. A LinkedHashMap keeps the output in the order each character first appeared.",
+          code: "char[] chars = {'a', 'b', 'c', 'd', 'e', 'a', 'b', 'b', 'f', 'j', 'k', 'a', 't'};\nMap<Character, Integer> counts = new LinkedHashMap<>();\nfor (char ch : chars) {\n    counts.put(ch, counts.getOrDefault(ch, 0) + 1);\n}\nSystem.out.println(counts);",
         },
       ],
     },

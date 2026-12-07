@@ -55,88 +55,6 @@ const readDrafts = (): Record<number, string> => {
   }
 };
 
-const starterCode = (questionNumber: number) => `import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-
-class Employee {
-    private final int id;
-    private final String name;
-    private final String dept;
-    private final double salary;
-    private final int age;
-
-    Employee(int id, String name, String dept, double salary, int age) {
-        this.id = id;
-        this.name = name;
-        this.dept = dept;
-        this.salary = salary;
-        this.age = age;
-    }
-
-    int getId() { return id; }
-    String getName() { return name; }
-    String getDept() { return dept; }
-    double getSalary() { return salary; }
-    int getAge() { return age; }
-}
-
-  class Student {
-    private final String name;
-    private final String gender;
-    private final String department;
-    private final String city;
-    private final int rank;
-    private final int marks;
-    private final int age;
-
-    Student(String name, String gender, String department, String city, int rank, int marks, int age) {
-      this.name = name;
-      this.gender = gender;
-      this.department = department;
-      this.city = city;
-      this.rank = rank;
-      this.marks = marks;
-      this.age = age;
-    }
-
-    String getName() { return name; }
-    String getGender() { return gender; }
-    String getDepartment() { return department; }
-    String getCity() { return city; }
-    int getRank() { return rank; }
-    int getMarks() { return marks; }
-    int getAge() { return age; }
-
-    @Override
-    public String toString() { return name + " (" + department + ", rank=" + rank + ")"; }
-  }
-
-public class Main {
-    public static void main(String[] args) {
-        List<Employee> employees = Arrays.asList(
-            new Employee(1, "Alice", "Engineering", 95000, 31),
-            new Employee(2, "Bob", "Sales", 72000, 27),
-            new Employee(3, "Cara", "Engineering", 110000, 38),
-            new Employee(4, "David", "Sales", 68000, 42),
-            new Employee(5, "Erin", "HR", 55000, 25)
-        );
-        List<String> words = Arrays.asList("stream", "java", "collector", "java");
-        List<Student> students = Arrays.asList(
-          new Student("Ajay", "male", "IT", "kkl", 2, 91, 21),
-          new Student("Kiran", "male", "MECH", "knl", 3, 88, 22),
-          new Student("Manoj", "male", "EEE", "bpl", 5, 77, 23),
-          new Student("Haseena", "female", "IT", "kkl", 2, 95, 21),
-          new Student("Uday", "male", "MECH", "bpl", 4, 82, 22)
-        );
-        List<Integer> numbers = Arrays.asList(1, 2, 3, 2, 4, 5, 1, 11, 12);
-        List<String> strings = Arrays.asList("apple", "banana", "kiwi", "fig", "orange");
-
-        // Solve question ${questionNumber} here.
-    }
-}
-`;
-
 type JudgeResult = {
   stdout?: string | null;
   stderr?: string | null;
@@ -235,7 +153,7 @@ const JavaStreamsPracticePage = () => {
   const question =
     javaStreamsQuestions.find((item) => item.id === selectedId) ??
     javaStreamsQuestions[0];
-  const code = drafts[selectedId] ?? starterCode(selectedId);
+  const code = drafts[selectedId] ?? question.starterCode;
   const patterns = useMemo(
     () => [...new Set(javaStreamsQuestions.map((item) => item.pattern ?? ""))],
     [],
@@ -575,6 +493,42 @@ const JavaStreamsPracticePage = () => {
               {question.question}
             </Typography>
 
+            {question.inputs && (
+              <Box
+                sx={{
+                  mb: 1.5,
+                  p: 1.5,
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 1,
+                  backgroundColor: "background.default",
+                }}
+              >
+                <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                  Input data
+                </Typography>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ display: "block", mb: 1 }}
+                >
+                  {question.inputContext}
+                </Typography>
+                <Box
+                  component="pre"
+                  sx={{
+                    m: 0,
+                    overflowX: "auto",
+                    fontFamily: "monospace",
+                    fontSize: 13,
+                    whiteSpace: "pre-wrap",
+                  }}
+                >
+                  {question.inputs}
+                </Box>
+              </Box>
+            )}
+
             <Box
               sx={{
                 border: "1px solid",
@@ -689,8 +643,53 @@ const JavaStreamsPracticePage = () => {
               </Alert>
             )}
             {showHint && question.hint && (
-              <Alert severity="info" sx={{ mb: 2 }}>
-                {question.hint}
+              <Alert severity="info" sx={{ mb: 2, width: "100%" }}>
+                <Stack spacing={1}>
+                  <Typography variant="body2">{question.hint}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Java 21 uses the same Stream operations in many cases; for
+                    list results, Java 21 supports toList(), while Java 8 uses
+                    collect(Collectors.toList()).
+                  </Typography>
+                  {question.java8AnswerCode && (
+                    <>
+                      <Typography variant="subtitle2">Java 8</Typography>
+                      <Box
+                        component="pre"
+                        sx={{
+                          m: 0,
+                          p: 1.5,
+                          overflowX: "auto",
+                          borderRadius: 1,
+                          backgroundColor: "rgba(0,0,0,0.06)",
+                          fontFamily: "monospace",
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {question.java8AnswerCode}
+                      </Box>
+                    </>
+                  )}
+                  {question.java21AnswerCode && (
+                    <>
+                      <Typography variant="subtitle2">Java 21</Typography>
+                      <Box
+                        component="pre"
+                        sx={{
+                          m: 0,
+                          p: 1.5,
+                          overflowX: "auto",
+                          borderRadius: 1,
+                          backgroundColor: "rgba(0,0,0,0.06)",
+                          fontFamily: "monospace",
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {question.java21AnswerCode}
+                      </Box>
+                    </>
+                  )}
+                </Stack>
               </Alert>
             )}
             {output && (
@@ -757,3 +756,9 @@ const JavaStreamsPracticePage = () => {
 };
 
 export default JavaStreamsPracticePage;
+function starterCode(selectedId: number) {
+  return (
+    javaStreamsQuestions.find((question) => question.id === selectedId)
+      ?.starterCode ?? ""
+  );
+}

@@ -39,11 +39,14 @@ import { javaStreamsQuestions } from "../pages/JavaQuestions/javaStreamsPractice
 import { pythonQuestions } from "../pages/Python/PythonQuestions";
 import { useNavigate } from "react-router-dom";
 import { javaScriptQuestions } from "../pages/Java Scrpit/JavaScrpitQuestions";
+import { javaScriptSolutions } from "../pages/Java Scrpit/javaScrpitSolutions";
 import { auth, db } from "./SERVER/firebaseConfig";
 import { signOut } from "firebase/auth";
 import {
   collection,
   addDoc,
+  deleteDoc,
+  doc,
   getDocs,
   query,
   orderBy,
@@ -51,6 +54,7 @@ import {
 } from "firebase/firestore";
 import { Avatar, IconButton, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import type { DayType } from "./Constants/DayType";
 
 type LanguageType = "Java" | "Python" | "JavaScript";
@@ -254,6 +258,7 @@ const loadPyodideRuntime = (): Promise<PyodideRuntime> => {
 };
 
 interface Submission {
+  id: string;
   language: LanguageType;
   day: PracticeDay;
   taskIndex: number;
@@ -425,6 +430,12 @@ const Dashboard = () => {
   const [historySubmissions, setHistorySubmissions] = useState<Submission[]>(
     [],
   );
+  const [deletingSubmissionId, setDeletingSubmissionId] = useState<
+    string | null
+  >(null);
+  const [historyDeleteError, setHistoryDeleteError] = useState<string | null>(
+    null,
+  );
   const [tabValue, setTabValue] = useState(0);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -564,7 +575,10 @@ const Dashboard = () => {
         const snap = await getDocs(q);
         const taskMap = new Map<string, CompletedTask>();
         snap.docs.forEach((docSnap) => {
-          const sub = docSnap.data() as Submission & { createdAt: unknown };
+          const sub = {
+            ...docSnap.data(),
+            id: docSnap.id,
+          } as Submission & { createdAt: unknown };
           const key = `${sub.language}_${sub.day}_${sub.taskIndex}`;
           if (!taskMap.has(key)) {
             taskMap.set(key, {
@@ -914,7 +928,7 @@ sys.stderr = sys.__stderr__
       const userId = auth.currentUser?.uid;
       if (!userId) throw new Error("Sign in before submitting your code.");
 
-      const newSubmission: Submission = {
+      const newSubmission = {
         language: selectedLanguage,
         day: currentPracticeDay,
         taskIndex: currentTaskIndex,
@@ -927,10 +941,17 @@ sys.stderr = sys.__stderr__
         severity: "info",
         message: "Saving submission...",
       });
-      await addDoc(collection(db, "users", userId, "submissions"), {
+      const submissionRef = await addDoc(
+        collection(db, "users", userId, "submissions"),
+        {
+          ...newSubmission,
+          createdAt: serverTimestamp(),
+        },
+      );
+      const savedSubmission: Submission = {
         ...newSubmission,
-        createdAt: serverTimestamp(),
-      });
+        id: submissionRef.id,
+      };
 
       setCompletedTasks((prev) => {
         const existing = prev.find(
@@ -943,7 +964,10 @@ sys.stderr = sys.__stderr__
         const updated = existing
           ? prev.map((task) =>
               task === existing
-                ? { ...task, submissions: [...task.submissions, newSubmission] }
+                ? {
+                    ...task,
+                    submissions: [...task.submissions, savedSubmission],
+                  }
                 : task,
             )
           : [
@@ -952,7 +976,7 @@ sys.stderr = sys.__stderr__
                 language: selectedLanguage,
                 day: currentPracticeDay,
                 taskIndex: currentTaskIndex,
-                submissions: [newSubmission],
+                submissions: [savedSubmission],
               },
             ];
 
@@ -982,7 +1006,47 @@ sys.stderr = sys.__stderr__
         t.taskIndex === taskIndex,
     );
     setHistorySubmissions(task?.submissions || []);
+    setHistoryDeleteError(null);
     setOpenHistoryDialog(true);
+  };
+
+  const deleteSubmission = async (submissionId: string) => {
+    const userId = auth.currentUser?.uid;
+    if (!userId) {
+      setHistoryDeleteError("Sign in before deleting a submission.");
+      return;
+    }
+
+    setDeletingSubmissionId(submissionId);
+    setHistoryDeleteError(null);
+    try {
+      await deleteDoc(doc(db, "users", userId, "submissions", submissionId));
+
+      const updateTasks = (tasks: CompletedTask[]) =>
+        tasks
+          .map((task) => ({
+            ...task,
+            submissions: task.submissions.filter(
+              (submission) => submission.id !== submissionId,
+            ),
+          }))
+          .filter((task) => task.submissions.length > 0);
+      setCompletedTasks((previous) => {
+        const updated = updateTasks(previous);
+        cachedTasks = updated;
+        return updated;
+      });
+      setHistorySubmissions((previous) =>
+        previous.filter((submission) => submission.id !== submissionId),
+      );
+    } catch (error) {
+      console.error("Failed to delete submission:", error);
+      setHistoryDeleteError(
+        error instanceof Error ? error.message : "Failed to delete submission.",
+      );
+    } finally {
+      setDeletingSubmissionId(null);
+    }
   };
 
   // solutions
@@ -1007,10 +1071,13 @@ sys.stderr = sys.__stderr__
   }
 
   const openSolution = (taskIndex: number) => {
-    if (selectedLanguage === "Java") {
+    if (selectedLanguage === "Java" || selectedLanguage === "JavaScript") {
       const question = tasks[taskIndex];
-      const sol = Object.values(javaSolutions)
-        .flat()
+      const solutions =
+        selectedLanguage === "Java"
+          ? Object.values(javaSolutions).flat()
+          : Object.values(javaScriptSolutions).flat();
+      const sol = solutions
         .find(
           (solution) =>
             typeof question === "object" &&
@@ -2369,16 +2436,73 @@ sys.stderr = sys.__stderr__
                                 )}
                               {typeof question === "object" &&
                                 question.explanation && (
-                                  <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{ mt: 0.5, lineHeight: 1.4 }}
-                                  >
-                                    {question.explanation}
-                                  </Typography>
+                                  <Box sx={{ mt: 1 }}>
+                                    <Typography
+                                      variant="caption"
+                                      sx={{ fontWeight: 800 }}
+                                    >
+                                      Description
+                                    </Typography>
+                                    <Typography
+                                      variant="body2"
+                                      color="text.secondary"
+                                      sx={{ mt: 0.25, lineHeight: 1.5 }}
+                                    >
+                                      {question.explanation}
+                                    </Typography>
+                                  </Box>
                                 )}
-                              {/* Added Input Display Section */}
                               {typeof question === "object" &&
+                              question.examples?.length ? (
+                                <Box sx={{ mt: 1.5 }}>
+                                  <Typography
+                                    variant="caption"
+                                    sx={{ fontWeight: 800 }}
+                                  >
+                                    Examples
+                                  </Typography>
+                                  {question.examples.map((example, index) => (
+                                    <Box
+                                      key={`${question.question}-example-${index}`}
+                                      sx={{
+                                        mt: 0.75,
+                                        p: 1,
+                                        borderRadius: 1.5,
+                                        backgroundColor: "#f8f9fa",
+                                        border: "1px solid rgba(0,0,0,0.08)",
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="caption"
+                                        sx={{ fontWeight: 700 }}
+                                      >
+                                        Example {index + 1}
+                                      </Typography>
+                                      <Typography
+                                        variant="body2"
+                                        sx={{
+                                          mt: 0.25,
+                                          fontFamily: "monospace",
+                                          overflowWrap: "anywhere",
+                                        }}
+                                      >
+                                        Input: {example.input}
+                                        {"\n"}Output: {example.output}
+                                      </Typography>
+                                      {example.explanation && (
+                                        <Typography
+                                          variant="body2"
+                                          color="text.secondary"
+                                          sx={{ mt: 0.25 }}
+                                        >
+                                          {example.explanation}
+                                        </Typography>
+                                      )}
+                                    </Box>
+                                  ))}
+                                </Box>
+                              ) : (
+                                typeof question === "object" &&
                                 question.inputs && (
                                   <Box
                                     sx={{
@@ -2401,8 +2525,10 @@ sys.stderr = sys.__stderr__
                                       {question.inputs}
                                     </Typography>
                                   </Box>
-                                )}
+                                )
+                              )}
                               {typeof question === "object" &&
+                                !question.examples?.length &&
                                 question.inputs && (
                                   <Box
                                     sx={{
@@ -2582,6 +2708,14 @@ sys.stderr = sys.__stderr__
         onClose={closeCompiler}
         maxWidth="xl"
         fullWidth
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "98vw",
+            maxWidth: 1800,
+            height: "94vh",
+            maxHeight: "94vh",
+          },
+        }}
       >
         <DialogTitle sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
           💻 {selectedLanguage} Code Practice
@@ -2734,11 +2868,16 @@ sys.stderr = sys.__stderr__
           )}
         </DialogContent> */}
 
-        <DialogContent sx={{ pt: 2 }}>
-          <Grid container spacing={1.5}>
+        <DialogContent sx={{ pt: 2, minHeight: 0, overflowY: "auto" }}>
+          <Grid container spacing={1.5} sx={{ minHeight: 0 }}>
             <Grid size={{ xs: 12, md: 8 }} sx={{ order: { xs: 2, md: 2 } }}>
               {isJava ? (
-                <Box sx={{ minWidth: 0 }}>
+                <Box
+                  sx={{
+                    minWidth: 0,
+                    height: { xs: "58vh", md: "70vh" },
+                  }}
+                >
                   <Typography
                     variant="body2"
                     color="text.secondary"
@@ -2752,8 +2891,13 @@ sys.stderr = sys.__stderr__
                     key={`${selectedDay}-${currentTaskIndex}`}
                     src="https://onecompiler.com/embed/java?theme=dark&listenToEvents=true&codeChangeEvent=true"
                     width="100%"
-                    height="500px"
-                    style={{ border: "none", borderRadius: "8px" }}
+                    height="100%"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      border: "none",
+                      borderRadius: "8px",
+                    }}
                     title="Java Online Compiler"
                     onLoad={handleCompilerLoad}
                   />
@@ -2843,7 +2987,6 @@ sys.stderr = sys.__stderr__
                 sx={{
                   p: { xs: 1.5, md: 2 },
                   height: { md: "100%" },
-                  maxHeight: { md: 560 },
                   overflowY: "auto",
                   backgroundColor: "#f8fafc",
                 }}
@@ -2861,13 +3004,18 @@ sys.stderr = sys.__stderr__
                 </Typography>
                 {typeof currentQuestion === "object" &&
                   currentQuestion.explanation && (
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      sx={{ mt: 1, lineHeight: 1.6 }}
-                    >
-                      {currentQuestion.explanation}
-                    </Typography>
+                    <Box sx={{ mt: 1.5 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                        Description
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: 0.5, lineHeight: 1.6 }}
+                      >
+                        {currentQuestion.explanation}
+                      </Typography>
+                    </Box>
                   )}
                 {typeof currentQuestion === "object" &&
                   currentQuestion.pattern && (
@@ -2879,6 +3027,55 @@ sys.stderr = sys.__stderr__
                     />
                   )}
                 {typeof currentQuestion === "object" &&
+                currentQuestion.examples?.length ? (
+                  <Box sx={{ mt: 1.5 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                      Examples
+                    </Typography>
+                    <Stack spacing={1} sx={{ mt: 0.75 }}>
+                      {currentQuestion.examples.map((example, index) => (
+                        <Box
+                          key={`${currentQuestion.question}-example-${index}`}
+                          sx={{
+                            p: 1,
+                            borderRadius: 1,
+                            backgroundColor: "#ffffff",
+                            border: "1px solid rgba(0, 0, 0, 0.12)",
+                          }}
+                        >
+                          <Typography
+                            variant="caption"
+                            sx={{ fontWeight: 700 }}
+                          >
+                            Example {index + 1}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              mt: 0.25,
+                              fontFamily: "monospace",
+                              whiteSpace: "pre-wrap",
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            Input: {example.input}
+                            {"\n"}Output: {example.output}
+                          </Typography>
+                          {example.explanation && (
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{ mt: 0.25 }}
+                            >
+                              {example.explanation}
+                            </Typography>
+                          )}
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
+                ) : (
+                  typeof currentQuestion === "object" &&
                   currentQuestion.inputs && (
                     <Box
                       sx={{
@@ -2904,8 +3101,10 @@ sys.stderr = sys.__stderr__
                         {currentQuestion.inputs}
                       </Typography>
                     </Box>
-                  )}
+                  )
+                )}
                 {typeof currentQuestion === "object" &&
+                  !currentQuestion.examples?.length &&
                   currentQuestion.inputs && (
                     <Box
                       sx={{
@@ -3073,14 +3272,15 @@ sys.stderr = sys.__stderr__
               </Stack>
             </Paper>
           )}
-          {selectedLanguage !== "Java" ? (
+          {selectedLanguage === "Python" && (
             <Box sx={{ p: 3, textAlign: "center" }}>
               <Typography color="text.secondary">
-                Solutions are currently available for Java only. Python and
-                JavaScript solutions coming soon!
+                Solutions are currently available for Java and JavaScript.
+                Python solutions coming soon!
               </Typography>
             </Box>
-          ) : currentSolution ? (
+          )}
+          {selectedLanguage !== "Python" && currentSolution && (
             <Stack spacing={4} sx={{ mt: 1 }}>
               {/* 
           NEW: Map through the approaches array 
@@ -3088,7 +3288,7 @@ sys.stderr = sys.__stderr__
       */}
               {currentSolution.approaches.map((approach, index) => (
                 <Stack
-                  key={index}
+                  key={approach.name}
                   spacing={2}
                   sx={{
                     pb: 4,
@@ -3260,7 +3460,8 @@ sys.stderr = sys.__stderr__
                 </Button>
               )}
             </Stack>
-          ) : (
+          )}
+          {selectedLanguage !== "Python" && !currentSolution && (
             <Box sx={{ p: 3, textAlign: "center" }}>
               <Typography color="text.secondary">
                 Solution not found.
@@ -3291,13 +3492,18 @@ sys.stderr = sys.__stderr__
           📚 Submission History
         </DialogTitle>
         <DialogContent sx={{ pt: 2, backgroundColor: "#f8f9fa" }}>
+          {historyDeleteError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {historyDeleteError}
+            </Alert>
+          )}
           {historySubmissions.length === 0 ? (
             <Typography>No submissions yet</Typography>
           ) : (
             <Stack spacing={3} sx={{ mt: 1 }}>
               {historySubmissions.map((submission, idx) => (
                 <Paper
-                  key={idx}
+                  key={submission.id}
                   elevation={2}
                   sx={{ borderRadius: 2, overflow: "hidden" }}
                 >
@@ -3317,11 +3523,27 @@ sys.stderr = sys.__stderr__
                     >
                       Submission #{idx + 1}
                     </Typography>
-                    <Typography
-                      sx={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}
-                    >
-                      🕒 {submission.timestamp}
-                    </Typography>
+                    <Stack>
+                      <Typography
+                        sx={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}
+                      >
+                        🕒 {submission.timestamp}
+                      </Typography>
+                      <Tooltip title="Delete submission">
+                        <span>
+                          <IconButton
+                            aria-label={`Delete submission ${idx + 1}`}
+                            color="inherit"
+                            size="small"
+                            disabled={deletingSubmissionId !== null}
+                            onClick={() => deleteSubmission(submission.id)}
+                            sx={{ color: "#fff" }}
+                          >
+                            <DeleteOutlineIcon fontSize="small" />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </Stack>
                   </Box>
 
                   {/* Code Block */}
